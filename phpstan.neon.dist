@@ -1,0 +1,15 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 6
+    phpVersion: 70400
+    dynamicConstantNames:
+        ELEMENTOR_VERSION: string
+    paths:
+        - src
+        - wp-case-library-elementor.php
+        - uninstall.php
+    scanDirectories:
+        - %env.CASE_LIBRARY_ELEMENTOR_DIR%
+    reportUnmatchedIgnoredErrors: true

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<ruleset name="Case Library">
+	<file>wp-case-library-elementor.php</file>
+	<file>uninstall.php</file>
+	<file>src</file>
+	<file>tests</file>
+	<arg value="sp"/>
+	<arg name="extensions" value="php"/>
+	<config name="testVersion" value="7.4-8.3"/>
+	<rule ref="WordPress-Extra">
+		<!-- Composer uses PSR-4 paths. Native types cover routine signatures. -->
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound">
+		<exclude-pattern>*/tests/bootstrap.php</exclude-pattern>
+		<exclude-pattern>*/tests/wp-tests-config.php</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>*/tests/elementor-contract.php</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Files.OneObjectStructurePerFile">
+		<exclude-pattern>*/tests/elementor-contract.php</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Namespaces.OneDeclarationPerFile">
+		<exclude-pattern>*/tests/elementor-contract.php</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Namespaces.DisallowCurlyBraceSyntax">
+		<exclude-pattern>*/tests/elementor-contract.php</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wp-case-library-elementor"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="case_library"/>
+				<element value="CaseLibrary"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

@@ -1,0 +1,30 @@
+{
+    "name": "caselibrary/wp-case-library-elementor",
+    "description": "Structured case studies and a filterable directory for WordPress and Elementor.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^9.6",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.1",
+        "yoast/phpunit-polyfills": "^1.1"
+    },
+    "autoload": {
+        "psr-4": { "CaseLibrary\\": "src/" }
+    },
+    "config": {
+        "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true },
+        "platform": { "php": "7.4.33" },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "phpcs",
+        "analyse": "phpstan analyse --no-progress"
+    }
+}

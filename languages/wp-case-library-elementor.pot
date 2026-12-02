@@ -1,0 +1,425 @@
+# Copyright (C) 2026
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-02T17:52:12+01:00\n"
+"Project-Id-Version: Case Library for Elementor 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"X-Domain: wp-case-library-elementor\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: wp-case-library-elementor.php:3
+msgid "Case Library for Elementor"
+msgstr ""
+
+#. Description of the plugin
+#: wp-case-library-elementor.php:4
+msgid "Manage structured case studies and display them in Elementor."
+msgstr ""
+
+#: src/Admin.php:29
+msgid "Case Study Details"
+msgstr ""
+
+#: src/Admin.php:81
+#: src/Builder/CaseGrid.php:130
+#: src/Builder/GridView.php:55
+#: src/Content.php:52
+msgid "Industry"
+msgstr ""
+
+#: src/Admin.php:82
+msgid "Metric"
+msgstr ""
+
+#: src/Admin.php:83
+msgid "Last Updated"
+msgstr ""
+
+#: src/Admin.php:110
+msgid "All industries"
+msgstr ""
+
+#: src/Admin.php:111
+msgid "All services"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:26
+msgid "Filterable Case Grid"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:51
+msgid "Case Study Query"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:59
+#: src/Content.php:51
+msgid "Industries"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:59
+#: src/Content.php:72
+msgid "Services"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:69
+msgid "Cases per page"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:74
+msgid "Leave empty to use the directory setting."
+msgstr ""
+
+#: src/Builder/CaseGrid.php:80
+msgid "Sort by"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:84
+msgid "Published date"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:85
+msgid "Last updated"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:86
+msgid "Title"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:93
+msgid "Sort direction"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:97
+msgid "Descending"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:98
+msgid "Ascending"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:105
+msgid "Show filter bar"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:121
+msgid "Card Badges"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:126
+msgid "Match by"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:131
+#: src/Builder/GridView.php:56
+#: src/Content.php:73
+msgid "Service"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:142
+msgid "Match term"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:152
+msgid "Badge text"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:159
+msgid "Highlight card"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:166
+msgid "Badge rules"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:170
+msgid "The first matching rule applies to each card."
+msgstr ""
+
+#: src/Builder/CaseGrid.php:180
+msgid "Grid and Cards"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:187
+msgid "Columns"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:200
+msgid "Gap"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:214
+msgid "Card background"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:245
+msgid "Filter Pills"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:250
+msgid "Hover text"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:250
+msgid "Hover background"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:251
+msgid "Active text"
+msgstr ""
+
+#: src/Builder/CaseGrid.php:251
+msgid "Active background"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:38
+msgid "Display Rules"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:46
+msgid "Audience"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:49
+msgid "Everyone"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:50
+msgid "Logged-out visitors"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:51
+msgid "Logged-in users"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:59
+msgid "Allowed roles"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:67
+msgid "Starts at"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:68
+msgid "Ends at"
+msgstr ""
+
+#: src/Builder/DisplayRules.php:77
+msgid "Uses the WordPress site timezone."
+msgstr ""
+
+#: src/Builder/GridView.php:35
+msgid "Loading case studies…"
+msgstr ""
+
+#: src/Builder/GridView.php:36
+msgid "Could not load case studies. Try again."
+msgstr ""
+
+#: src/Builder/GridView.php:37
+msgid "No case studies match these filters."
+msgstr ""
+
+#. translators: %s: Total number of matching cases.
+#: src/Builder/GridView.php:39
+#, php-format
+msgid "Matching case studies: %s"
+msgstr ""
+
+#: src/Builder/GridView.php:48
+msgid "Search case studies"
+msgstr ""
+
+#: src/Builder/GridView.php:51
+msgid "Search"
+msgstr ""
+
+#: src/Builder/GridView.php:71
+msgid "Case study pages"
+msgstr ""
+
+#: src/Builder/GridView.php:72
+msgid "Previous"
+msgstr ""
+
+#: src/Builder/GridView.php:74
+msgid "Next"
+msgstr ""
+
+#: src/Builder/GridView.php:90
+msgid "All"
+msgstr ""
+
+#: src/Builder/Integration.php:54
+msgid "Case Library"
+msgstr ""
+
+#. translators: %s: Minimum supported Elementor version.
+#: src/Builder/Integration.php:70
+#, php-format
+msgid "Case Library widgets and display rules require Elementor %s or later."
+msgstr ""
+
+#: src/Builder/Integration.php:74
+msgid "Dismiss"
+msgstr ""
+
+#: src/Builder/MetricTag.php:24
+msgid "Case Study Metric"
+msgstr ""
+
+#: src/Builder/MetricTag.php:41
+msgid "Case study source"
+msgstr ""
+
+#: src/Builder/MetricTag.php:44
+msgid "Current case study"
+msgstr ""
+
+#: src/Builder/MetricTag.php:45
+msgid "Case study by ID"
+msgstr ""
+
+#: src/Builder/MetricTag.php:53
+msgid "Case study ID"
+msgstr ""
+
+#: src/Builder/MetricTag.php:63
+msgid "Display field"
+msgstr ""
+
+#: src/Builder/MetricTag.php:65
+msgid "Metric value and label"
+msgstr ""
+
+#: src/CaseMeta.php:27
+msgid "Client name"
+msgstr ""
+
+#: src/CaseMeta.php:28
+msgid "Primary metric value"
+msgstr ""
+
+#: src/CaseMeta.php:29
+msgid "Metric label"
+msgstr ""
+
+#: src/CaseMeta.php:30
+msgid "Project duration"
+msgstr ""
+
+#: src/CaseMeta.php:31
+msgid "External URL"
+msgstr ""
+
+#: src/Cases.php:137
+msgid "Untitled case study"
+msgstr ""
+
+#: src/CasesController.php:146
+msgid "That page of case studies does not exist."
+msgstr ""
+
+#: src/Content.php:26
+msgid "Case Studies"
+msgstr ""
+
+#: src/Content.php:27
+msgid "Case Study"
+msgstr ""
+
+#: src/Content.php:28
+msgid "Add Case Study"
+msgstr ""
+
+#: src/Content.php:29
+msgid "Edit Case Study"
+msgstr ""
+
+#: src/Content.php:30
+msgid "New Case Study"
+msgstr ""
+
+#: src/Content.php:31
+msgid "View Case Study"
+msgstr ""
+
+#: src/Content.php:32
+msgid "Search Case Studies"
+msgstr ""
+
+#: src/Content.php:53
+msgid "Search Industries"
+msgstr ""
+
+#: src/Content.php:54
+msgid "Edit Industry"
+msgstr ""
+
+#: src/Content.php:55
+msgid "Add Industry"
+msgstr ""
+
+#: src/Content.php:74
+msgid "Search Services"
+msgstr ""
+
+#: src/Content.php:75
+msgid "Edit Service"
+msgstr ""
+
+#: src/Content.php:76
+msgid "Add Service"
+msgstr ""
+
+#: src/Settings.php:39
+#: src/Settings.php:92
+msgid "Case Library Settings"
+msgstr ""
+
+#: src/Settings.php:40
+msgid "Settings"
+msgstr ""
+
+#: src/Settings.php:58
+msgid "Directory"
+msgstr ""
+
+#: src/Settings.php:60
+msgid "The page size applies to the archive, the REST directory and grids that inherit the default."
+msgstr ""
+
+#: src/Settings.php:66
+msgid "Archive slug"
+msgstr ""
+
+#: src/Settings.php:67
+msgid "Cache lifetime (seconds)"
+msgstr ""
+
+#: src/Settings.php:68
+msgid "Default cases per page"
+msgstr ""
+
+#: src/Settings.php:69
+msgid "Delete plugin data on uninstall"
+msgstr ""
+
+#: src/Settings.php:113
+msgid "Delete case studies and the industries and services assigned to this library when the plugin is uninstalled."
+msgstr ""
+
+#: src/Settings.php:129
+msgid "Use 0 to disable the directory query cache."
+msgstr ""
+
+#: src/Settings.php:146
+msgid "Enter an archive slug that is available for the case study archive."
+msgstr ""
