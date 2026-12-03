@@ -43,7 +43,6 @@ final class Cases {
 			),
 			's'                   => $filters['search'] ?? '',
 			'ignore_sticky_posts' => true,
-			'suppress_filters'    => true,
 		);
 
 		$tax_query = array( 'relation' => 'AND' );
@@ -117,9 +116,8 @@ final class Cases {
 
 	/** @return CaseCard */
 	private function card( WP_Post $post ): array {
-		$excerpt = '' !== $post->post_excerpt ? $post->post_excerpt : $post->post_content;
-		$image   = null;
-		$thumb   = (int) get_post_thumbnail_id( $post );
+		$image = null;
+		$thumb = (int) get_post_thumbnail_id( $post );
 		if ( $thumb ) {
 			$url = wp_get_attachment_image_url( $thumb, 'medium_large' );
 			if ( $url ) {
@@ -135,13 +133,23 @@ final class Cases {
 		return array(
 			'id'        => $post->ID,
 			'title'     => '' !== $title ? $title : __( 'Untitled case study', 'wp-case-library-elementor' ),
-			'excerpt'   => self::plain_text( wp_trim_words( strip_shortcodes( $excerpt ), 28 ) ),
+			'excerpt'   => self::excerpt( $post ),
 			'permalink' => esc_url_raw( (string) get_permalink( $post ), array( 'http', 'https' ) ),
 			'image'     => $image,
 			'industry'  => self::terms( $post->ID, Content::INDUSTRY ),
 			'service'   => self::terms( $post->ID, Content::SERVICE ),
 			'meta'      => CaseMeta::read( $post->ID ),
 		);
+	}
+
+	private static function excerpt( WP_Post $post ): string {
+		$raw = '' !== $post->post_excerpt ? $post->post_excerpt : excerpt_remove_blocks( $post->post_content );
+		$raw = strip_shortcodes( $raw );
+		// Insert spaces at block tag boundaries so stacked paragraphs/headings do not merge into single words.
+		$spaced = preg_replace( '/<\/?(?:p|div|h[1-6]|li|blockquote|pre|tr|td|th|section|article|figcaption|br|hr)\b[^>]*>/i', ' ', $raw );
+		$text   = self::plain_text( is_string( $spaced ) ? $spaced : $raw );
+		$single = preg_replace( '/\s+/u', ' ', trim( $text ) );
+		return wp_trim_words( is_string( $single ) ? $single : trim( $text ), 28 );
 	}
 
 	private static function plain_text( string $value ): string {

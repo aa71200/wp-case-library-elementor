@@ -7,7 +7,6 @@
 
 namespace CaseLibrary;
 
-use WP_Error;
 use WP_REST_Controller;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -124,7 +123,7 @@ final class CasesController extends WP_REST_Controller {
 
 	/**
 	 * @param WP_REST_Request $request Validated directory request.
-	 * @return WP_REST_Response|WP_Error
+	 * @return WP_REST_Response
 	 */
 	public function get_items( $request ) {
 		$result = $this->cases->search(
@@ -140,15 +139,7 @@ final class CasesController extends WP_REST_Controller {
 		);
 
 		$pagination = $result['pagination'];
-		if ( $pagination['page'] > max( 1, $pagination['total_pages'] ) ) {
-			return new WP_Error(
-				'cl_invalid_page',
-				__( 'That page of case studies does not exist.', 'wp-case-library-elementor' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		$response = new WP_REST_Response( $result );
+		$response   = new WP_REST_Response( $result );
 		$response->header( 'X-WP-Total', (string) $pagination['total'] );
 		$response->header( 'X-WP-TotalPages', (string) $pagination['total_pages'] );
 		return $response;

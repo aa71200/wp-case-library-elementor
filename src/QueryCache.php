@@ -13,17 +13,25 @@ final class QueryCache {
 
 	public const VERSION = 'cl_case_library_cache_version';
 
-	private const SLOT_PREFIX = 'cl_case_query_';
-	private const SLOT_COUNT  = 128;
+	private const INDEX      = 'cl_case_library_cache_keys';
+	private const KEY_PREFIX = 'cl_case_query_';
+	private const MAX_KEYS   = 128;
 
 	public static function hooks(): void {
-		add_action( 'save_post_cl_case', array( self::class, 'invalidate' ), 20 );
+		add_action( 'save_post_cl_case', array( self::class, 'post_saved' ), 20 );
 		add_action( 'deleted_post', array( self::class, 'post_deleted' ), 10, 2 );
 		add_action( 'edited_term', array( self::class, 'term_changed' ), 10, 3 );
 		add_action( 'delete_term', array( self::class, 'term_changed' ), 10, 3 );
 		add_action( 'set_object_terms', array( self::class, 'relationships_set' ), 10, 6 );
 		add_action( 'deleted_term_relationships', array( self::class, 'relationships_deleted' ), 10, 3 );
 		add_action( 'rest_after_insert_cl_case', array( self::class, 'invalidate' ) );
+	}
+
+	public static function post_saved( int $post_id ): void {
+		if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+		self::invalidate();
 	}
 
 	public static function invalidate(): void {
@@ -80,9 +88,9 @@ final class QueryCache {
 			return $query();
 		}
 		$fingerprint = hash( 'sha256', $json );
-		$slot        = self::SLOT_PREFIX . ( hexdec( substr( $fingerprint, 0, 2 ) ) % self::SLOT_COUNT );
+		$key         = self::KEY_PREFIX . $fingerprint;
 		$version     = (string) get_option( self::VERSION, '0' );
-		$entry       = get_transient( $slot );
+		$entry       = get_transient( $key );
 		if ( is_array( $entry ) && isset( $entry['version'], $entry['fingerprint'], $entry['result'] )
 			&& $entry['version'] === $version && $entry['fingerprint'] === $fingerprint ) {
 			/** @var array{ids: int[], total: int} $result */
@@ -91,22 +99,57 @@ final class QueryCache {
 		}
 
 		$result = $query();
-		set_transient(
-			$slot,
-			array(
-				'version'     => $version,
-				'fingerprint' => $fingerprint,
-				'result'      => $result,
-			),
-			$ttl
-		);
+		if ( (string) get_option( self::VERSION, '0' ) === $version ) {
+			set_transient(
+				$key,
+				array(
+					'version'     => $version,
+					'fingerprint' => $fingerprint,
+					'result'      => $result,
+				),
+				$ttl
+			);
+			self::track_key( $key );
+		}
 		return $result;
 	}
 
-	public static function clear(): void {
-		for ( $slot = 0; $slot < self::SLOT_COUNT; ++$slot ) {
-			delete_transient( self::SLOT_PREFIX . $slot );
+	private static function track_key( string $key ): void {
+		$raw  = get_option( self::INDEX, array() );
+		$keys = is_array( $raw ) ? array_values( array_filter( $raw, 'is_string' ) ) : array();
+		$keys = array_values( array_diff( $keys, array( $key ) ) );
+		array_push( $keys, $key );
+
+		$overflow = count( $keys ) - self::MAX_KEYS;
+		for ( $index = 0; $index < $overflow; ++$index ) {
+			$evicted = array_shift( $keys );
+			if ( is_string( $evicted ) && '' !== $evicted ) {
+				delete_transient( $evicted );
+			}
 		}
+
+		update_option( self::INDEX, $keys, false );
+	}
+
+	public static function clear(): void {
+		global $wpdb;
+
+		$keys = get_option( self::INDEX, array() );
+		if ( is_array( $keys ) ) {
+			foreach ( $keys as $key ) {
+				if ( is_string( $key ) && '' !== $key ) {
+					delete_transient( $key );
+				}
+			}
+		}
+
+		$transient = $wpdb->esc_like( '_transient_' . self::KEY_PREFIX ) . '%';
+		$timeout   = $wpdb->esc_like( '_transient_timeout_' . self::KEY_PREFIX ) . '%';
+		// Uninstall removes any orphaned database transient rows missed by bounded tracking.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $transient, $timeout ) );
+
+		delete_option( self::INDEX );
 		delete_option( self::VERSION );
 	}
 }

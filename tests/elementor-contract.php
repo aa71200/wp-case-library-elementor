@@ -12,7 +12,7 @@ namespace Elementor {
 		private array $settings;
 		public array $controls = array();
 
-		public function __construct( array $settings ) {
+		public function __construct( array $settings = array() ) {
 			$this->settings = $settings;
 		}
 
@@ -41,6 +41,8 @@ namespace Elementor {
 	class Plugin {
 		public static $instance;
 	}
+
+	abstract class Widget_Base extends Element_Base {}
 }
 
 namespace Elementor\Core\DynamicTags {

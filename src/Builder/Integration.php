@@ -14,6 +14,7 @@ final class Integration {
 
 	public const MINIMUM        = '3.18.0';
 	public const HANDLE         = 'cl-case-grid';
+	public const VERSION        = '1.0.1';
 	public const DISMISSED_META = 'cl_case_library_elementor_notice';
 	private const NOTICE_ACTION = 'cl_dismiss_elementor_notice';
 
@@ -33,13 +34,13 @@ final class Integration {
 		add_action(
 			'elementor/frontend/after_register_styles',
 			static function () use ( $file ): void {
-				wp_register_style( self::HANDLE, plugins_url( 'assets/grid.css', $file ), array(), '1.0.0' );
+				wp_register_style( self::HANDLE, plugins_url( 'assets/grid.css', $file ), array(), self::VERSION );
 			}
 		);
 		add_action(
 			'elementor/frontend/after_register_scripts',
 			static function () use ( $file ): void {
-				wp_register_script( self::HANDLE, plugins_url( 'assets/grid.js', $file ), array(), '1.0.0', true );
+				wp_register_script( self::HANDLE, plugins_url( 'assets/grid.js', $file ), array(), self::VERSION, true );
 			}
 		);
 

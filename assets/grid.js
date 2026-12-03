@@ -179,16 +179,27 @@
         element.querySelectorAll(selector).forEach(mount);
     }
 
+    let hooksBound = false;
+
+    function bindElementorHooks() {
+        const addAction = window.elementorFrontend?.hooks?.addAction;
+        if (hooksBound || typeof addAction !== 'function') return;
+        hooksBound = true;
+        for (const widget of ['cl-case-grid', 'cl_case_grid']) {
+            addAction(`frontend/element_ready/${widget}.default`, scope => {
+                const target = scope?.[0] || scope;
+                if (target instanceof Element) scan(target);
+            });
+        }
+    }
+
     function start() {
         scan(document.body);
-        // Elementor can replace a widget's markup after the page has loaded.
-        new MutationObserver(changes => {
-            for (const change of changes) {
-                for (const added of change.addedNodes) {
-                    if (added instanceof Element) scan(added);
-                }
-            }
-        }).observe(document.body, { childList: true, subtree: true });
+        bindElementorHooks();
+        window.addEventListener('elementor/frontend/init', bindElementorHooks, { once: true });
+        if (typeof window.jQuery === 'function') {
+            window.jQuery(window).one('elementor/frontend/init', bindElementorHooks);
+        }
     }
 
     if (document.readyState === 'loading') {

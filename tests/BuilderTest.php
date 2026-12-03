@@ -8,9 +8,11 @@
 namespace CaseLibrary\Tests;
 
 use CaseLibrary\Builder\DisplayRules;
+use CaseLibrary\Builder\GridView;
 use CaseLibrary\Builder\MetricTag;
 use CaseLibrary\Builder\Visibility;
 use CaseLibrary\CaseMeta;
+use CaseLibrary\Cases;
 use CaseLibrary\Content;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -54,15 +56,55 @@ final class BuilderTest extends WP_UnitTestCase {
 	}
 
 	public function test_elementor_contract_and_cached_parent(): void {
+		$edit_page    = self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+			)
+		);
+		$preview_page = self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+			)
+		);
+		$edit_mode    = false;
+		$editor_post  = 0;
+		$preview_mode = false;
+
 		Plugin::$instance = (object) array(
-			'editor'  => new class() {
+			'editor'  => new class( $editor_post, $edit_mode ) {
+				/** @var int */
+				public $post_id;
+				/** @var bool */
+				public $editing;
+
+				public function __construct( int &$post_id, bool &$editing ) {
+					$this->post_id = &$post_id;
+					$this->editing = &$editing;
+				}
+
 				public function get_post_id(): int {
-					return 0;
+					return $this->post_id;
+				}
+
+				public function is_edit_mode( int $id ): bool {
+					return $this->editing && $id === $this->post_id;
 				}
 			},
-			'preview' => new class() {
+			'preview' => new class( $preview_mode, $preview_page ) {
+				/** @var bool */
+				public $previewing;
+				/** @var int */
+				public $target_id;
+
+				public function __construct( bool &$previewing, int $target_id ) {
+					$this->previewing = &$previewing;
+					$this->target_id  = $target_id;
+				}
+
 				public function is_preview_mode( int $id ): bool {
-					return false;
+					return $this->previewing && $id === $this->target_id;
 				}
 			},
 		);
@@ -78,13 +120,112 @@ final class BuilderTest extends WP_UnitTestCase {
 
 		wp_set_current_user( 0 );
 		self::assertFalse( DisplayRules::filter( true, $element ) );
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$editor_user     = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$subscriber_user = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+
+		// Edit mode bypass applies only when the user can edit the target Elementor document.
+		$editor_post = $edit_page;
+		$edit_mode   = true;
+		wp_set_current_user( $subscriber_user );
+		self::assertFalse( DisplayRules::filter( true, $element ) );
+		wp_set_current_user( $editor_user );
+		self::assertTrue( DisplayRules::filter( true, $element ) );
+
+		// Preview mode bypass checks edit_post on the queried preview document.
+		$editor_post  = 0;
+		$edit_mode    = false;
+		$preview_mode = true;
+		$this->go_to( get_permalink( $preview_page ) );
+		self::assertSame( $preview_page, get_queried_object_id() );
+		$guest_element = new Element_Base( array( 'cl_visibility_audience' => 'guest' ) );
+		wp_set_current_user( $subscriber_user );
+		self::assertFalse( DisplayRules::filter( true, $guest_element ) );
+		wp_set_current_user( $editor_user );
+		self::assertTrue( DisplayRules::filter( true, $guest_element ) );
+
+		$preview_mode = false;
 		self::assertTrue( DisplayRules::filter( true, $element ) );
 		self::assertFalse( DisplayRules::filter( false, $element ) );
 		self::assertTrue( DisplayRules::dynamic( false, array( 'elements' => array( array( 'settings' => $settings ) ) ) ) );
 		self::assertFalse( DisplayRules::dynamic( false, array( 'settings' => array() ) ) );
 		wp_set_current_user( 0 );
 		Plugin::$instance = null;
+	}
+
+	public function test_grid_view_renders_filters_badges_and_empty_state(): void {
+		$industry = self::factory()->term->create(
+			array(
+				'taxonomy' => Content::INDUSTRY,
+				'name'     => 'FinTech',
+			)
+		);
+		$service  = self::factory()->term->create(
+			array(
+				'taxonomy' => Content::SERVICE,
+				'name'     => 'Migration',
+			)
+		);
+		$case_id  = self::factory()->post->create(
+			array(
+				'post_type'   => Content::POST_TYPE,
+				'post_status' => 'publish',
+				'post_title'  => 'Ledger Rebuild',
+			)
+		);
+		wp_set_object_terms( $case_id, $industry, Content::INDUSTRY );
+		wp_set_object_terms( $case_id, $service, Content::SERVICE );
+		update_post_meta( $case_id, CaseMeta::KEYS['client_name'], 'Northline' );
+		update_post_meta( $case_id, CaseMeta::KEYS['metric_value'], '42%' );
+		update_post_meta( $case_id, CaseMeta::KEYS['metric_label'], 'faster' );
+
+		$results = ( new Cases() )->search( array() );
+		$filters = array(
+			'industry' => array( $industry ),
+			'service'  => array( $service ),
+			'orderby'  => 'date',
+			'order'    => 'DESC',
+		);
+		$badges  = array(
+			array(
+				'taxonomy'  => 'industry',
+				'id'        => $industry,
+				'text'      => 'Featured',
+				'highlight' => true,
+			),
+		);
+
+		ob_start();
+		GridView::render( 'w1', $results, $filters, $badges, true );
+		$html = (string) ob_get_clean();
+
+		self::assertStringContainsString( 'data-cl-grid=', $html );
+		self::assertStringContainsString( 'cl-grid__card--highlight', $html );
+		self::assertStringContainsString( 'Featured', $html );
+		self::assertStringContainsString( 'Ledger Rebuild', $html );
+		self::assertStringContainsString( '42% faster', $html );
+		self::assertStringContainsString( 'FinTech', $html );
+		self::assertStringContainsString( 'Migration', $html );
+		self::assertStringContainsString( '<p class="cl-grid__empty" hidden>', $html );
+
+		ob_start();
+		GridView::render(
+			'w2',
+			array(
+				'items'      => array(),
+				'pagination' => array(
+					'page'        => 1,
+					'per_page'    => 9,
+					'total'       => 0,
+					'total_pages' => 0,
+				),
+			),
+			$filters,
+			array(),
+			false
+		);
+		$empty_html = (string) ob_get_clean();
+		self::assertStringNotContainsString( 'cl-grid__filters', $empty_html );
+		self::assertStringContainsString( '<p class="cl-grid__empty" >', $empty_html );
 	}
 
 	public function test_dynamic_tag_formats_and_escapes_case_data(): void {

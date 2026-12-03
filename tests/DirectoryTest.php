@@ -7,6 +7,7 @@
 
 namespace CaseLibrary\Tests;
 
+use CaseLibrary\Cases;
 use CaseLibrary\CasesController;
 use CaseLibrary\Content;
 use CaseLibrary\QueryCache;
@@ -46,7 +47,16 @@ final class DirectoryTest extends WP_UnitTestCase {
 
 		$response = $this->request( $filters + array( 'page' => '2' ) );
 		self::assertSame( array( $second ), array_column( $response->get_data()['items'], 'id' ) );
-		self::assertSame( 400, $this->request( $filters + array( 'page' => 3 ) )->get_status() );
+
+		$beyond = $this->request( $filters + array( 'page' => 3 ) );
+		self::assertSame( 200, $beyond->get_status() );
+		self::assertSame( array(), $beyond->get_data()['items'] );
+		self::assertSame( 3, $beyond->get_data()['pagination']['page'] );
+		self::assertSame( 2, $beyond->get_data()['pagination']['total'] );
+		self::assertSame( 2, $beyond->get_data()['pagination']['total_pages'] );
+		self::assertSame( '2', $beyond->get_headers()['X-WP-Total'] );
+		self::assertSame( '2', $beyond->get_headers()['X-WP-TotalPages'] );
+
 		$empty = $this->request( array( 'search' => 'No case matches this phrase' ) );
 		self::assertSame( array(), $empty->get_data()['items'] );
 		self::assertSame( 0, $empty->get_data()['pagination']['total_pages'] );
@@ -145,6 +155,64 @@ final class DirectoryTest extends WP_UnitTestCase {
 			)
 		);
 		self::assertSame( array( 222 ), $fresh['ids'] );
+	}
+
+	public function test_cache_ignores_autosaves_and_revisions(): void {
+		$editor   = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$industry = self::factory()->term->create( array( 'taxonomy' => Content::INDUSTRY ) );
+		$service  = self::factory()->term->create( array( 'taxonomy' => Content::SERVICE ) );
+		$id       = $this->fixture( 'Autosave Target', $industry, $service );
+		$version  = get_option( QueryCache::VERSION );
+
+		wp_set_current_user( $editor );
+		try {
+			$revision = wp_save_post_revision( $id );
+			self::assertNotWPError( $revision );
+			self::assertSame( $version, get_option( QueryCache::VERSION ) );
+
+			$autosave = wp_create_post_autosave(
+				array(
+					'post_ID'      => $id,
+					'post_title'   => 'Autosave Draft',
+					'post_content' => 'Autosave content',
+					'post_type'    => Content::POST_TYPE,
+				)
+			);
+			self::assertNotWPError( $autosave );
+			self::assertSame( $version, get_option( QueryCache::VERSION ) );
+		} finally {
+			wp_set_current_user( 0 );
+		}
+	}
+
+	public function test_search_allows_query_filters_and_spaces_block_excerpts(): void {
+		$industry = self::factory()->term->create( array( 'taxonomy' => Content::INDUSTRY ) );
+		$service  = self::factory()->term->create( array( 'taxonomy' => Content::SERVICE ) );
+		$this->fixture(
+			'Block Excerpt Case',
+			$industry,
+			$service,
+			array(
+				'post_excerpt' => '',
+				'post_content' => '<!-- wp:paragraph --><p>First block sentence.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Second block sentence.</p><!-- /wp:paragraph -->',
+			)
+		);
+
+		$ran_where = false;
+		$filter    = static function ( string $where ) use ( &$ran_where ): string {
+			$ran_where = true;
+			return $where;
+		};
+		add_filter( 'posts_where', $filter );
+		try {
+			$result = ( new Cases() )->search( array() );
+		} finally {
+			remove_filter( 'posts_where', $filter );
+		}
+
+		self::assertTrue( $ran_where );
+		self::assertCount( 1, $result['items'] );
+		self::assertSame( 'First block sentence. Second block sentence.', $result['items'][0]['excerpt'] );
 	}
 
 	/** @param array<string, mixed> $extra Post overrides. */

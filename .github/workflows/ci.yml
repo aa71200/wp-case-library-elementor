@@ -35,9 +35,12 @@ jobs:
       CASE_LIBRARY_TEST_DB: case_library_tests
       CASE_LIBRARY_TEST_DB_HOST: 127.0.0.1:3306
       CASE_LIBRARY_TEST_DB_PASSWORD: case-library-ci
-      COMPOSER_ROOT_VERSION: 1.0.0
+      COMPOSER_ROOT_VERSION: 1.0.1
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -57,6 +60,7 @@ jobs:
           tar -xzf /tmp/case-library/wordpress.tar.gz -C /tmp/case-library
           curl -fsSL --retry 3 https://downloads.wordpress.org/plugin/elementor.3.18.0.zip -o /tmp/case-library/elementor.zip
           unzip -q /tmp/case-library/elementor.zip -d /tmp/case-library
+      - run: node --check assets/grid.js
       - run: composer test
       - run: composer lint
       - run: composer analyse
