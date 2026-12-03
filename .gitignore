@@ -1,7 +1,5 @@
 vendor/
 node_modules/
 *.zip
-/work/
-/*-report-phase*.md
 /.phpunit.result.cache
 /wp-tests-config.php
