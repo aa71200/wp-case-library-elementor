@@ -1,5 +1,7 @@
 # Case Library for Elementor
 
+[![Plugin checks](https://github.com/aa71200/wp-case-library-elementor/actions/workflows/ci.yml/badge.svg)](https://github.com/aa71200/wp-case-library-elementor/actions/workflows/ci.yml)
+
 Manage case studies in WordPress and publish an Elementor directory that visitors can search by keyword and filter by industry or service. Editors can give each case a client name, primary metric, metric label, project duration and external URL.
 
 ## Installation
