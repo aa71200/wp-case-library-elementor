@@ -9,7 +9,7 @@ A WordPress plugin for publishing structured case studies with a filterable Elem
 - **Structured CPT & Taxonomies:** `cl_case` post type with `cl_industry` and `cl_service` taxonomies plus five registered meta fields (`CaseLibrary\CaseMeta::KEYS`: client name, primary metric, metric label, project duration, external URL).
 - **Shared REST & Grid Query (`CaseLibrary\Cases`):** Powers both the Elementor **Filterable Case Grid** widget (Elementor `3.18+`) and `GET /wp-json/case-library/v1/cases`.
 - **Generation-Token Cache:** Caches directory queries in hashed transients and invalidates on post saves, deletes, taxonomy updates, or settings changes (set TTL to `0` to disable).
-- **Elementor Pro & Display Rules:** Adds **Case Library → Case Study Metric** in Dynamic Tags and **Advanced → Display Rules** (audience + time window) on classic Elementor sections/containers.
+- **Elementor Pro & Display Rules:** Adds **Case Library > Case Study Metric** in Dynamic Tags and **Advanced > Display Rules** (audience + time window) on classic Elementor sections/containers.
 
 ## REST API example
 
@@ -24,7 +24,7 @@ curl "https://example.com/wp-json/case-library/v1/cases?industry[]=12&service[]=
 ## Setup
 
 1. Install and activate the release ZIP on WordPress `6.8+` and PHP `7.4+` (tested through PHP `8.3`).
-2. Add entries under **Case Studies** and configure archive slug, cache TTL, and default page size under **Case Studies → Settings**.
+2. Add entries under **Case Studies** and configure archive slug, cache TTL, and default page size under **Case Studies > Settings**.
 3. Drop **Filterable Case Grid** in Elementor, optionally pre-scoping it to specific industries/services.
 
 *Notes:* Display Rules only affect rendered Elementor output (not backend access control) and require cache exclusions/vary rules when used with full-page caching. Atomic Elementor elements use separate hooks from classic containers/sections.
